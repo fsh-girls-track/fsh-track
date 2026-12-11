@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="South Track" />
+  <meta name="theme-color" content="#4E3629" />
+  <title>Fargo South Girls Track &amp; Field</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <style>
+    :root {
+      --brown-dark: #2A1D16;
+      --brown: #4E3629;
+      --gold: #FDB913;
+      --gold-soft: #FFF8E6;
+      --bg: #F4F2F0;
+      --card: #FFFFFF;
+      --text: #1F1916;
+      --muted: #6B5E57;
+      --border: #E5DFDA;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--brown-dark), var(--brown));
+      color: #FFFFFF;
+      padding: env(safe-area-inset-top, 16px) 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header-inner {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #FFF;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+    }
+    header h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.2px; }
+    header p { font-size: 0.75rem; color: var(--gold); font-weight: 700; margin-top: 2px; }
+
+    main { padding: 16px; max-width: 900px; margin: 0 auto; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 4px 0 12px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 680px) {
+      .card-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brown);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card.highlight { border-left-color: var(--gold); }
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .card-title { font-weight: 700; font-size: 1rem; color: var(--brown-dark); }
+    .badge {
+      background: var(--gold);
+      color: var(--brown-dark);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .meta { font-size: 0.86rem; color: var(--muted); margin-top: 7px; line-height: 1.45; }
+    .meta strong { color: var(--text); }
+    .btn-link {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--brown);
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+    }
+
+    select.event-filter {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--brown);
+      background: #FFF;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--brown-dark);
+      margin-bottom: 12px;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFF;
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 7px;
+      border: 1px solid var(--border);
+    }
+    .rank-left { display: flex; align-items: center; gap: 10px; }
+    .rank-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--brown-dark);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rank-num.top1 { background: var(--gold); }
+    .athlete-name { font-weight: 700; font-size: 0.92rem; }
+    .athlete-year { font-size: 0.75rem; color: var(--muted); }
+    .mark-val { font-weight: 800; font-size: 0.95rem; color: var(--brown); }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-around;
+    }
+    nav.bottom-nav button {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      width: 25%;
+    }
+    nav.bottom-nav button.active { color: var(--brown-dark); }
+    nav.bottom-nav button.active .nav-pill {
+      background: var(--gold);
+      padding: 2px 14px;
+      border-radius: 999px;
+    }
+    .status-msg { text-align: center; color: var(--muted); padding: 24px 12px; font-size: 0.9rem; grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <img src="icon-512.png" alt="Bruin Logo" onerror="this.style.display='none'" />
+      <div>
+        <h1>Fargo South Girls Track &amp; Field</h1>
+        <p>BRUINS • SPEED • PRIDE</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-schedule" class="tab-section active">
+      <div class="section-title">Weekly Practice Schedule</div>
+      <div id="schedule-list" class="card-grid"><div class="status-msg">Loading practice schedule...</div></div>
+    </section>
+
+    <section id="tab-meets" class="tab-section">
+      <div class="section-title">Season Meet Hub</div>
+      <div id="meets-list" class="card-grid"><div class="status-msg">Loading meet schedule...</div></div>
+    </section>
+
+    <section id="tab-top10" class="tab-section">
+      <div class="section-title">All-Time Top 10 Records</div>
+      <select id="event-select" class="event-filter" onchange="renderTop10()">
+        <option value="">Loading events...</option>
+      </select>
+      <div id="top10-list"><div class="status-msg">Loading records...</div></div>
+    </section>
+
+    <section id="tab-hub" class="tab-section">
+      <div class="section-title">Team Resources &amp; Links</div>
+      <div id="links-list" class="card-grid"><div class="status-msg">Loading team links...</div></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="active" onclick="switchTab('schedule', this)">
+        <span class="nav-pill">📅</span>
+        <span>Schedule</span>
+      </button>
+      <button onclick="switchTab('meets', this)">
+        <span class="nav-pill">🏟️</span>
+        <span>Meets</span>
+      </button>
+      <button onclick="switchTab('top10', this)">
+        <span class="nav-pill">🏆</span>
+        <span>Top 10</span>
+      </button>
+      <button onclick="switchTab('hub', this)">
+        <span class="nav-pill">🐻</span>
+        <span>Team Hub</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const SHEET_ID = '1jKq_NeOdxesa24vSJgBX-Ubll-jPjXDuhGpOKiCILCQ';
+
+    let top10Data = [];
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function fetchSheetTab(tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
+      const res = await fetch(url);
+      const text = await res.text();
+      const json = JSON.parse(text.substring(47).slice(0, -2));
+      const headers = json.table.cols.map(c => c.label.trim());
+      return json.table.rows.map(r => {
+        const obj = {};
+        r.c.forEach((cell, i) => {
+          obj[headers[i]] = cell ? (cell.f || cell.v || '') : '';
+        });
+        return obj;
+      });
+    }
+
+    async function initApp() {
+      try {
+        const [schedule, meets, top10, links] = await Promise.all([
+          fetchSheetTab('Schedule'),
+          fetchSheetTab('Meets'),
+          fetchSheetTab('Top10'),
+          fetchSheetTab('Links')
+        ]);
+
+        // Render Schedule
+        const schedEl = document.getElementById('schedule-list');
+        schedEl.innerHTML = schedule.length ? schedule.map(item => `
+          <div class="card highlight">
+            <div class="card-top">
+              <div class="card-title">${item.Day} ${item.Date ? '• ' + item.Date : ''}</div>
+              <span class="badge">${item.Time}</span>
+            </div>
+            <div class="meta">
+              <strong>Location:</strong> ${item.Location}<br/>
+              <strong>Focus:</strong> ${item.Focus}
+              ${item.Notes ? `<br/><strong>Note:</strong> ${item.Notes}` : ''}
+            </div>
+          </div>
+        `).join('') : '<div class="status-msg">No practices posted yet.</div>';
+
+        // Render Meets
+        const meetsEl = document.getElementById('meets-list');
+        meetsEl.innerHTML = meets.length ? meets.map(m => `
+          <div class="card">
+            <div class="card-top">
+              <div class="card-title">${m.MeetName}</div>
+              <span class="badge">${m.Date}</span>
+            </div>
+            <div class="meta">
+              <strong>Site:</strong> ${m.Location}<br/>
+              ${m.BusTime ? `<strong>Bus:</strong> ${m.BusTime}<br/>` : ''}
+              ${m.Details || ''}
+            </div>
+            ${m.LinkURL ? `<a class="btn-link" href="${m.LinkURL}" target="_blank">Meet Info / Results →</a>` : ''}
+          </div>
+        `).join('') : '<div class="status-msg">No meets posted yet.</div>';
+
+        // Populate Top 10 Filter
+        top10Data = top10;
+        const events = [...new Set(top10.map(r => r.Event).filter(Boolean))];
+        const selectEl = document.getElementById('event-select');
+        selectEl.innerHTML = events.length
+          ? events.map(ev => `<option value="${ev}">${ev}</option>`).join('')
+          : '<option value="">No events added yet</option>';
+        renderTop10();
+
+        // Render Links
+        const linksEl = document.getElementById('links-list');
+        linksEl.innerHTML = links.length ? links.map(l => `
+          <div class="card highlight">
+            <div class="card-title">${l.Title}</div>
+            <div class="meta">${l.Subtitle}</div>
+            ${l.URL ? `<a class="btn-link" href="${l.URL}" target="_blank">Open Link →</a>` : ''}
+          </div>
+        `).join('') : '<div class="status-msg">No links added yet.</div>';
+
+      } catch (err) {
+        console.error(err);
+        document.querySelectorAll('.status-msg').forEach(el => {
+          el.textContent = 'Could not load sheet data. Make sure the Google Sheet is shared as "Anyone with the link".';
+        });
+      }
+    }
+
+    function renderTop10() {
+      const selected = document.getElementById('event-select').value;
+      const listEl = document.getElementById('top10-list');
+      const filtered = top10Data.filter(r => r.Event === selected);
+      listEl.innerHTML = filtered.length ? filtered.map(r => `
+        <div class="rank-row">
+          <div class="rank-left">
+            <div class="rank-num ${String(r.Rank) === '1' ? 'top1' : ''}">${r.Rank}</div>
+            <div>
+              <div class="athlete-name">${r.Athlete}</div>
+              <div class="athlete-year">${r.Year}</div>
+            </div>
+          </div>
+          <div class="mark-val">${r.Mark}</div>
+        </div>
+      `).join('') : '<div class="status-msg">No records found for this event.</div>';
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+    initApp();
+  </script>
+</body>
+</html>
