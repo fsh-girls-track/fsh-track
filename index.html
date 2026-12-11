@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#4E3629" />
   <title>Fargo South Girls Track &amp; Field</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-512.jpeg" />
   <style>
     :root {
       --brown-dark: #2A1D16;
@@ -198,7 +198,7 @@
 
   <header>
     <div class="header-inner">
-      <img src="icon-512.png" alt="Bruin Logo" onerror="this.style.display='none'" />
+      <img src="icon-512.jpeg" alt="Bruin Logo" onerror="this.style.display='none'" />
       <div>
         <h1>Fargo South Girls Track &amp; Field</h1>
         <p>BRUINS • SPEED • PRIDE</p>
@@ -265,7 +265,7 @@
     }
 
     async function fetchSheetTab(tabName) {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tabName)}`;
       const res = await fetch(url);
       const text = await res.text();
       const json = JSON.parse(text.substring(47).slice(0, -2));
@@ -293,12 +293,12 @@
         schedEl.innerHTML = schedule.length ? schedule.map(item => `
           <div class="card highlight">
             <div class="card-top">
-              <div class="card-title">${item.Day} ${item.Date ? '• ' + item.Date : ''}</div>
-              <span class="badge">${item.Time}</span>
+              <div class="card-title">${item.Day || ''} ${item.Date ? '• ' + item.Date : ''}</div>
+              <span class="badge">${item.Time || ''}</span>
             </div>
             <div class="meta">
-              <strong>Location:</strong> ${item.Location}<br/>
-              <strong>Focus:</strong> ${item.Focus}
+              <strong>Location:</strong> ${item.Location || ''}<br/>
+              <strong>Focus:</strong> ${item.Focus || ''}
               ${item.Notes ? `<br/><strong>Note:</strong> ${item.Notes}` : ''}
             </div>
           </div>
@@ -309,11 +309,11 @@
         meetsEl.innerHTML = meets.length ? meets.map(m => `
           <div class="card">
             <div class="card-top">
-              <div class="card-title">${m.MeetName}</div>
-              <span class="badge">${m.Date}</span>
+              <div class="card-title">${m.MeetName || ''}</div>
+              <span class="badge">${m.Date || ''}</span>
             </div>
             <div class="meta">
-              <strong>Site:</strong> ${m.Location}<br/>
+              <strong>Site:</strong> ${m.Location || ''}<br/>
               ${m.BusTime ? `<strong>Bus:</strong> ${m.BusTime}<br/>` : ''}
               ${m.Details || ''}
             </div>
@@ -334,8 +334,8 @@
         const linksEl = document.getElementById('links-list');
         linksEl.innerHTML = links.length ? links.map(l => `
           <div class="card highlight">
-            <div class="card-title">${l.Title}</div>
-            <div class="meta">${l.Subtitle}</div>
+            <div class="card-title">${l.Title || ''}</div>
+            <div class="meta">${l.Subtitle || ''}</div>
             ${l.URL ? `<a class="btn-link" href="${l.URL}" target="_blank">Open Link →</a>` : ''}
           </div>
         `).join('') : '<div class="status-msg">No links added yet.</div>';
@@ -355,13 +355,13 @@
       listEl.innerHTML = filtered.length ? filtered.map(r => `
         <div class="rank-row">
           <div class="rank-left">
-            <div class="rank-num ${String(r.Rank) === '1' ? 'top1' : ''}">${r.Rank}</div>
+            <div class="rank-num ${String(r.Rank) === '1' ? 'top1' : ''}">${r.Rank || ''}</div>
             <div>
-              <div class="athlete-name">${r.Athlete}</div>
-              <div class="athlete-year">${r.Year}</div>
+              <div class="athlete-name">${r.Athlete || ''}</div>
+              <div class="athlete-year">${r.Year || ''}</div>
             </div>
           </div>
-          <div class="mark-val">${r.Mark}</div>
+          <div class="mark-val">${r.Mark || ''}</div>
         </div>
       `).join('') : '<div class="status-msg">No records found for this event.</div>';
     }
