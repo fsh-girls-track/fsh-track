@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fargo-south-tf-v2';
+const CACHE_NAME = 'fargo-south-tf-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-512.jpeg'];
 
 self.addEventListener('install', (e) => {
