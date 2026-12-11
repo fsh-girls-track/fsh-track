@@ -84,9 +84,37 @@
       letter-spacing: 0.8px;
       color: var(--muted);
       font-weight: 700;
-      margin: 4px 0 12px;
+      margin: 4px 0 10px;
     }
     .section-title.spaced { margin-top: 24px; }
+
+    /* Season / Phase Filter Pills */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      background: #FFFFFF;
+      color: var(--brown-dark);
+      border: 1.5px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill-btn.active {
+      background: var(--brown);
+      color: var(--gold);
+      border-color: var(--brown);
+    }
 
     .alert-optin-card {
       background: linear-gradient(135deg, var(--brown-dark), var(--brown));
@@ -143,6 +171,19 @@
       padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
+    }
+    .season-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--brown);
+      background: var(--gold-soft);
+      border: 1px solid #F3DFAA;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
     }
     .meta { font-size: 0.86rem; color: var(--muted); margin-top: 7px; line-height: 1.45; }
     .meta strong { color: var(--text); }
@@ -310,12 +351,25 @@
 
   <main>
     <section id="tab-schedule" class="tab-section active">
-      <div class="section-title">Weekly Practice Schedule</div>
+      <div class="section-title">Training &amp; Practice Schedule</div>
+      <div id="schedule-filters" class="filter-bar">
+        <button class="pill-btn active" onclick="filterSchedule('All', this)">All</button>
+        <button class="pill-btn" onclick="filterSchedule('Winter', this)">Winter</button>
+        <button class="pill-btn" onclick="filterSchedule('Indoor', this)">Indoor</button>
+        <button class="pill-btn" onclick="filterSchedule('Outdoor', this)">Outdoor</button>
+        <button class="pill-btn" onclick="filterSchedule('Summer', this)">Summer</button>
+      </div>
       <div id="schedule-list" class="card-grid"><div class="status-msg">Loading practice schedule...</div></div>
     </section>
 
     <section id="tab-meets" class="tab-section">
       <div class="section-title">Season Meet Hub</div>
+      <div id="meets-filters" class="filter-bar">
+        <button class="pill-btn active" onclick="filterMeets('All', this)">All Meets</button>
+        <button class="pill-btn" onclick="filterMeets('Indoor', this)">Indoor</button>
+        <button class="pill-btn" onclick="filterMeets('Outdoor', this)">Outdoor</button>
+        <button class="pill-btn" onclick="filterMeets('Summer', this)">Summer</button>
+      </div>
       <div id="meets-list" class="card-grid"><div class="status-msg">Loading meet schedule...</div></div>
     </section>
 
@@ -373,7 +427,11 @@
 
   <script>
     const SHEET_ID = '1jKq_NeOdxesa24vSJgBX-Ubll-jPjXDuhGpOKiCILCQ';
+    let scheduleData = [];
+    let meetsData = [];
     let top10Data = [];
+    let currentSchedulePhase = 'All';
+    let currentMeetSeason = 'All';
 
     function enablePushAlerts() {
       window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -391,6 +449,65 @@
       document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
       btn.classList.add('active');
+    }
+
+    function filterSchedule(phase, btn) {
+      currentSchedulePhase = phase;
+      document.querySelectorAll('#schedule-filters .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const schedEl = document.getElementById('schedule-list');
+      const filtered = currentSchedulePhase === 'All'
+        ? scheduleData
+        : scheduleData.filter(item => (item.Phase || '').trim().toLowerCase() === currentSchedulePhase.toLowerCase());
+
+      schedEl.innerHTML = filtered.length ? filtered.map(item => `
+        <div class="card highlight">
+          ${item.Phase ? `<div class="season-tag">${item.Phase}</div>` : ''}
+          <div class="card-top">
+            <div class="card-title">${item.Day || ''} ${item.Date ? '• ' + item.Date : ''}</div>
+            <span class="badge">${item.Time || ''}</span>
+          </div>
+          <div class="meta">
+            <strong>Location:</strong> ${item.Location || ''}<br/>
+            <strong>Focus:</strong> ${item.Focus || ''}
+            ${item.Notes ? `<br/><strong>Note:</strong> ${item.Notes}` : ''}
+          </div>
+        </div>
+      `).join('') : `<div class="status-msg">No ${currentSchedulePhase === 'All' ? '' : currentSchedulePhase + ' '}workouts posted yet.</div>`;
+    }
+
+    function filterMeets(season, btn) {
+      currentMeetSeason = season;
+      document.querySelectorAll('#meets-filters .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMeets();
+    }
+
+    function renderMeets() {
+      const meetsEl = document.getElementById('meets-list');
+      const filtered = currentMeetSeason === 'All'
+        ? meetsData
+        : meetsData.filter(m => (m.Season || '').trim().toLowerCase() === currentMeetSeason.toLowerCase());
+
+      meetsEl.innerHTML = filtered.length ? filtered.map(m => `
+        <div class="card">
+          ${m.Season ? `<div class="season-tag">${m.Season}</div>` : ''}
+          <div class="card-top">
+            <div class="card-title">${m.MeetName || ''}</div>
+            <span class="badge">${m.Date || ''}</span>
+          </div>
+          <div class="meta">
+            <strong>Site:</strong> ${m.Location || ''}<br/>
+            ${m.BusTime ? `<strong>Time / Bus:</strong> ${m.BusTime}<br/>` : ''}
+            ${m.Details || ''}
+          </div>
+          ${m.LinkURL ? `<div class="btn-row"><a class="btn-link" href="${m.LinkURL}" target="_blank">Meet Info / Results →</a></div>` : ''}
+        </div>
+      `).join('') : `<div class="status-msg">No ${currentMeetSeason === 'All' ? '' : currentMeetSeason + ' '}meets posted yet.</div>`;
     }
 
     async function fetchSheetTab(tabName) {
@@ -420,36 +537,11 @@
           fetchSheetTab('Coaches')
         ]);
 
-        const schedEl = document.getElementById('schedule-list');
-        schedEl.innerHTML = schedule.length ? schedule.map(item => `
-          <div class="card highlight">
-            <div class="card-top">
-              <div class="card-title">${item.Day || ''} ${item.Date ? '• ' + item.Date : ''}</div>
-              <span class="badge">${item.Time || ''}</span>
-            </div>
-            <div class="meta">
-              <strong>Location:</strong> ${item.Location || ''}<br/>
-              <strong>Focus:</strong> ${item.Focus || ''}
-              ${item.Notes ? `<br/><strong>Note:</strong> ${item.Notes}` : ''}
-            </div>
-          </div>
-        `).join('') : '<div class="status-msg">No practices posted yet.</div>';
+        scheduleData = schedule;
+        renderSchedule();
 
-        const meetsEl = document.getElementById('meets-list');
-        meetsEl.innerHTML = meets.length ? meets.map(m => `
-          <div class="card">
-            <div class="card-top">
-              <div class="card-title">${m.MeetName || ''}</div>
-              <span class="badge">${m.Date || ''}</span>
-            </div>
-            <div class="meta">
-              <strong>Site:</strong> ${m.Location || ''}<br/>
-              ${m.BusTime ? `<strong>Bus:</strong> ${m.BusTime}<br/>` : ''}
-              ${m.Details || ''}
-            </div>
-            ${m.LinkURL ? `<div class="btn-row"><a class="btn-link" href="${m.LinkURL}" target="_blank">Meet Info / Results →</a></div>` : ''}
-          </div>
-        `).join('') : '<div class="status-msg">No meets posted yet.</div>';
+        meetsData = meets;
+        renderMeets();
 
         top10Data = top10;
         const events = [...new Set(top10.map(r => r.Event).filter(Boolean))];
