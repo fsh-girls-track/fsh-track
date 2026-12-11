@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -71,6 +71,7 @@
       font-weight: 700;
       margin: 4px 0 12px;
     }
+    .section-title.spaced { margin-top: 24px; }
 
     .card-grid {
       display: grid;
@@ -103,9 +104,9 @@
     }
     .meta { font-size: 0.86rem; color: var(--muted); margin-top: 7px; line-height: 1.45; }
     .meta strong { color: var(--text); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn-link {
       display: inline-block;
-      margin-top: 10px;
       background: var(--brown);
       color: var(--gold);
       text-decoration: none;
@@ -115,44 +116,117 @@
       border-radius: 8px;
     }
 
+    /* Upgraded Top 10 Record Board */
     select.event-filter {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
       border: 2px solid var(--brown);
       background: #FFF;
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 800;
       color: var(--brown-dark);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .record-hero {
+      background: linear-gradient(135deg, var(--brown-dark) 0%, var(--brown) 100%);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 6px 16px rgba(42, 29, 22, 0.18);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .record-hero-tag {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--brown-dark);
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .record-hero-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .record-hero-year {
+      font-size: 0.82rem;
+      color: #E5DFDA;
+      margin-top: 2px;
+    }
+    .record-hero-mark {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--gold);
+      white-space: nowrap;
+      text-align: right;
+    }
+    .record-board {
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .record-board-header {
+      background: var(--brown-dark);
+      color: var(--gold);
+      padding: 10px 14px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      display: flex;
+      justify-content: space-between;
     }
     .rank-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #FFF;
-      padding: 11px 14px;
-      border-radius: 10px;
-      margin-bottom: 7px;
-      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
     }
-    .rank-left { display: flex; align-items: center; gap: 10px; }
+    .rank-row:last-child { border-bottom: none; }
+    .rank-row:nth-child(even) { background: #FAF8F6; }
+    .rank-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .rank-num {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: var(--bg);
       color: var(--brown-dark);
       font-weight: 800;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
-    .rank-num.top1 { background: var(--gold); }
-    .athlete-name { font-weight: 700; font-size: 0.92rem; }
-    .athlete-year { font-size: 0.75rem; color: var(--muted); }
-    .mark-val { font-weight: 800; font-size: 0.95rem; color: var(--brown); }
+    .rank-num.r2 { background: #E2E5E9; color: #1F1916; border: 1.5px solid #B8BEC6; }
+    .rank-num.r3 { background: #EED6C4; color: #4E3629; border: 1.5px solid #C89B7B; }
+    .athlete-name { font-weight: 700; font-size: 0.94rem; color: var(--brown-dark); }
+    .athlete-year { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .mark-val {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--brown);
+      background: var(--gold-soft);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #F3DFAA;
+      white-space: nowrap;
+    }
 
     nav.bottom-nav {
       position: fixed;
@@ -218,7 +292,7 @@
     </section>
 
     <section id="tab-top10" class="tab-section">
-      <div class="section-title">All-Time Top 10 Records</div>
+      <div class="section-title">Bruin All-Time Record Board</div>
       <select id="event-select" class="event-filter" onchange="renderTop10()">
         <option value="">Loading events...</option>
       </select>
@@ -226,8 +300,17 @@
     </section>
 
     <section id="tab-hub" class="tab-section">
-      <div class="section-title">Team Resources &amp; Links</div>
+      <div class="section-title">Team News &amp; Announcements</div>
+      <div id="news-list" class="card-grid"><div class="status-msg">Loading team news...</div></div>
+
+      <div class="section-title spaced">Team Resources &amp; Links</div>
       <div id="links-list" class="card-grid"><div class="status-msg">Loading team links...</div></div>
+
+      <div class="section-title spaced">Recommended Podcasts</div>
+      <div id="podcasts-list" class="card-grid"><div class="status-msg">Loading podcasts...</div></div>
+
+      <div class="section-title spaced">Coaching Staff</div>
+      <div id="coaches-list" class="card-grid"><div class="status-msg">Loading coaching staff...</div></div>
     </section>
   </main>
 
@@ -281,11 +364,14 @@
 
     async function initApp() {
       try {
-        const [schedule, meets, top10, links] = await Promise.all([
+        const [schedule, meets, top10, news, links, podcasts, coaches] = await Promise.all([
           fetchSheetTab('Schedule'),
           fetchSheetTab('Meets'),
           fetchSheetTab('Top10'),
-          fetchSheetTab('Links')
+          fetchSheetTab('News'),
+          fetchSheetTab('Links'),
+          fetchSheetTab('Podcasts'),
+          fetchSheetTab('Coaches')
         ]);
 
         // Render Schedule
@@ -317,7 +403,7 @@
               ${m.BusTime ? `<strong>Bus:</strong> ${m.BusTime}<br/>` : ''}
               ${m.Details || ''}
             </div>
-            ${m.LinkURL ? `<a class="btn-link" href="${m.LinkURL}" target="_blank">Meet Info / Results →</a>` : ''}
+            ${m.LinkURL ? `<div class="btn-row"><a class="btn-link" href="${m.LinkURL}" target="_blank">Meet Info / Results →</a></div>` : ''}
           </div>
         `).join('') : '<div class="status-msg">No meets posted yet.</div>';
 
@@ -330,15 +416,57 @@
           : '<option value="">No events added yet</option>';
         renderTop10();
 
+        // Render News
+        const newsEl = document.getElementById('news-list');
+        newsEl.innerHTML = news.length ? news.map(n => `
+          <div class="card highlight">
+            <div class="card-top">
+              <div class="card-title">${n.Headline || ''}</div>
+              ${n.Date ? `<span class="badge">${n.Date}</span>` : ''}
+            </div>
+            <div class="meta">${n.Details || ''}</div>
+            ${n.LinkURL ? `<div class="btn-row"><a class="btn-link" href="${n.LinkURL}" target="_blank">Read More →</a></div>` : ''}
+          </div>
+        `).join('') : '<div class="status-msg">No news posted yet.</div>';
+
         // Render Links
         const linksEl = document.getElementById('links-list');
         linksEl.innerHTML = links.length ? links.map(l => `
-          <div class="card highlight">
+          <div class="card">
             <div class="card-title">${l.Title || ''}</div>
             <div class="meta">${l.Subtitle || ''}</div>
-            ${l.URL ? `<a class="btn-link" href="${l.URL}" target="_blank">Open Link →</a>` : ''}
+            ${l.URL ? `<div class="btn-row"><a class="btn-link" href="${l.URL}" target="_blank">Open Link →</a></div>` : ''}
           </div>
         `).join('') : '<div class="status-msg">No links added yet.</div>';
+
+        // Render Podcasts
+        const podEl = document.getElementById('podcasts-list');
+        podEl.innerHTML = podcasts.length ? podcasts.map(p => `
+          <div class="card highlight">
+            <div class="card-top">
+              <div class="card-title">${p.Title || ''}</div>
+              ${p.EpisodeOrTopic ? `<span class="badge">${p.EpisodeOrTopic}</span>` : ''}
+            </div>
+            <div class="meta">${p.Notes || ''}</div>
+            ${p.URL ? `<div class="btn-row"><a class="btn-link" href="${p.URL}" target="_blank">Listen →</a></div>` : ''}
+          </div>
+        `).join('') : '<div class="status-msg">No podcasts added yet.</div>';
+
+        // Render Coaches
+        const coachesEl = document.getElementById('coaches-list');
+        coachesEl.innerHTML = coaches.length ? coaches.map(c => `
+          <div class="card">
+            <div class="card-top">
+              <div class="card-title">${c.Name || ''}</div>
+              ${c.Events ? `<span class="badge">${c.Events}</span>` : ''}
+            </div>
+            ${c.Notes ? `<div class="meta">${c.Notes}</div>` : ''}
+            <div class="btn-row">
+              ${c.Email ? `<a class="btn-link" href="mailto:${c.Email}">Email</a>` : ''}
+              ${c.Phone ? `<a class="btn-link" href="tel:${c.Phone}">Call / Text</a>` : ''}
+            </div>
+          </div>
+        `).join('') : '<div class="status-msg">No coaches added yet.</div>';
 
       } catch (err) {
         console.error(err);
@@ -352,18 +480,50 @@
       const selected = document.getElementById('event-select').value;
       const listEl = document.getElementById('top10-list');
       const filtered = top10Data.filter(r => r.Event === selected);
-      listEl.innerHTML = filtered.length ? filtered.map(r => `
-        <div class="rank-row">
-          <div class="rank-left">
-            <div class="rank-num ${String(r.Rank) === '1' ? 'top1' : ''}">${r.Rank || ''}</div>
-            <div>
-              <div class="athlete-name">${r.Athlete || ''}</div>
-              <div class="athlete-year">${r.Year || ''}</div>
-            </div>
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="status-msg">No records found for this event.</div>';
+        return;
+      }
+      const champion = filtered.find(r => String(r.Rank).trim() === '1') || filtered[0];
+      const runnersUp = filtered.filter(r => r !== champion);
+
+      const heroHtml = `
+        <div class="record-hero">
+          <div>
+            <div class="record-hero-tag">★ School Record • #1 All-Time</div>
+            <div class="record-hero-name">${champion.Athlete || ''}</div>
+            <div class="record-hero-year">${selected} ${champion.Year ? '• ' + champion.Year : ''}</div>
           </div>
-          <div class="mark-val">${r.Mark || ''}</div>
+          <div class="record-hero-mark">${champion.Mark || ''}</div>
         </div>
-      `).join('') : '<div class="status-msg">No records found for this event.</div>';
+      `;
+
+      const boardHtml = runnersUp.length ? `
+        <div class="record-board">
+          <div class="record-board-header">
+            <span>Rank &amp; Athlete</span>
+            <span>Mark</span>
+          </div>
+          ${runnersUp.map(r => {
+            const rankStr = String(r.Rank || '').trim();
+            const medalClass = rankStr === '2' ? 'r2' : (rankStr === '3' ? 'r3' : '');
+            return `
+              <div class="rank-row">
+                <div class="rank-left">
+                  <div class="rank-num ${medalClass}">${rankStr}</div>
+                  <div>
+                    <div class="athlete-name">${r.Athlete || ''}</div>
+                    ${r.Year ? `<div class="athlete-year">${r.Year}</div>` : ''}
+                  </div>
+                </div>
+                <div class="mark-val">${r.Mark || ''}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      listEl.innerHTML = heroHtml + boardHtml;
     }
 
     if ('serviceWorker' in navigator) {
