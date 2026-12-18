@@ -20,7 +20,7 @@
         appId: "e48b998a-3e85-4ee9-a50e-acef80f260a0",
         safari_web_id: "web.onesignal.auto.052f5ca9-1683-44c8-8c04-d88e94620413",
         serviceWorkerParam: { scope: "/fsh-track/" },
-        serviceWorkerPath: "fsh-track/OneSignalSDKWorker.js"
+        serviceWorkerPath: "/fsh-track/OneSignalSDKWorker.js"
       });
     });
   </script>
@@ -433,17 +433,36 @@
     let currentSchedulePhase = 'All';
     let currentMeetSeason = 'All';
 
-    function enablePushAlerts() {
+  function enablePushAlerts() {
+      const btn = document.getElementById('alert-btn');
+      const status = document.getElementById('alert-status');
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (isIOS && !isStandalone) {
+        status.textContent = 'On iPhone, tap Share → Add to Home Screen first, then open the South Track icon to enable alerts.';
+        return;
+      }
+
+      btn.textContent = 'Requesting...';
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       OneSignalDeferred.push(async function(OneSignal) {
-        await OneSignal.Notifications.requestPermission();
-        if (OneSignal.Notifications.permission) {
-          document.getElementById('alert-btn').textContent = 'Alerts Active ✓';
-          document.getElementById('alert-status').textContent = 'You are subscribed to Fargo South Girls Track alerts.';
+        try {
+          await OneSignal.Notifications.requestPermission();
+          if (OneSignal.Notifications.permission) {
+            btn.textContent = 'Alerts Active ✓';
+            status.textContent = 'You are subscribed to Fargo South Girls Track alerts.';
+          } else {
+            btn.textContent = 'Enable Alerts';
+            status.textContent = 'Permission blocked. Check iPhone Settings → Notifications → South Track.';
+          }
+        } catch (err) {
+          console.error(err);
+          btn.textContent = 'Enable Alerts';
+          status.textContent = 'Could not register alerts—make sure OneSignalSDKWorker.js is in your repo.';
         }
       });
     }
-
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
