@@ -444,24 +444,37 @@
         return;
       }
 
-      btn.textContent = 'Requesting...';
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-      OneSignalDeferred.push(async function(OneSignal) {
-        try {
-          await OneSignal.Notifications.requestPermission();
-          if (OneSignal.Notifications.permission) {
-            btn.textContent = 'Alerts Active ✓';
-            status.textContent = 'You are subscribed to Fargo South Girls Track alerts.';
-          } else {
-            btn.textContent = 'Enable Alerts';
-            status.textContent = 'Permission blocked. Check iPhone Settings → Notifications → South Track.';
-          }
-        } catch (err) {
-          console.error(err);
-          btn.textContent = 'Enable Alerts';
-          status.textContent = 'Could not register alerts—make sure OneSignalSDKWorker.js is in your repo.';
-        }
-      });
+  btn.textContent = 'Requesting...';
+  let finished = false;
+
+  const timer = setTimeout(() => {
+    if (!finished) {
+      btn.textContent = 'Enable Alerts';
+      status.textContent = 'OneSignal did not respond. Try deleting and re-adding the app, or check OneSignal Site URL.';
+    }
+  }, 8000);
+
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.Notifications.requestPermission();
+      finished = true;
+      clearTimeout(timer);
+      if (OneSignal.Notifications.permission) {
+        btn.textContent = 'Alerts Active ✓';
+        status.textContent = 'You are subscribed to Fargo South Girls Track alerts.';
+      } else {
+        btn.textContent = 'Enable Alerts';
+        status.textContent = 'Permission blocked. Check iPhone Settings → Notifications → South Track.';
+      }
+    } catch (err) {
+      finished = true;
+      clearTimeout(timer);
+      console.error(err);
+      btn.textContent = 'Enable Alerts';
+      status.textContent = 'Error: ' + (err && err.message ? err.message : 'Could not register alerts.');
+    }
+  });
     }
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
