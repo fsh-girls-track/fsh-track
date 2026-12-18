@@ -13,17 +13,22 @@
 
   <!-- OneSignal Web Push SDK -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-  <script>
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    OneSignalDeferred.push(async function(OneSignal) {
+<script>
+  window.OneSignalError = null;
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    try {
       await OneSignal.init({
         appId: "e48b998a-3e85-4ee9-a50e-acef80f260a0",
         safari_web_id: "web.onesignal.auto.052f5ca9-1683-44c8-8c04-d88e94620413",
         serviceWorkerParam: { scope: "/fsh-track/" },
         serviceWorkerPath: "/fsh-track/OneSignalSDKWorker.js"
       });
-    });
-  </script>
+    } catch (e) {
+      window.OneSignalError = e && e.message ? e.message : String(e);
+    }
+  });
+</script>
 
   <style>
     :root {
@@ -450,7 +455,9 @@
   const timer = setTimeout(() => {
     if (!finished) {
       btn.textContent = 'Enable Alerts';
-      status.textContent = 'OneSignal did not respond. Try deleting and re-adding the app, or check OneSignal Site URL.';
+  status.textContent = window.OneSignalError
+  ? 'Init error: ' + window.OneSignalError
+  : 'OneSignal did not respond. Check OneSignal Site URL & service worker paths.';
     }
   }, 8000);
 
